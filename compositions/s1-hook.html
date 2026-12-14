@@ -1,0 +1,406 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--ink, #101012);
+      font-family: 'Archivo', sans-serif;
+    }
+    #s1-world {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #s1-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--orange, #FF4A14);
+      z-index: 0;
+    }
+    #s1-hexbg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #s1-hexbg svg { width: 100%; height: 100%; display: block; }
+
+    /* kicker */
+    #s1-kicker {
+      position: absolute;
+      left: 84px;
+      top: 46px;
+      width: 1752px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 29px;
+      line-height: 1;
+      z-index: 5;
+    }
+    .s1-k-left { display: flex; align-items: center; gap: 18px; }
+    .s1-k-name { font-weight: 900; font-size: 42px; letter-spacing: 0.01em; }
+    .s1-k-bar { width: 46px; height: 5px; background: var(--ink, #101012); }
+    .s1-k-sub { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.16em; }
+    .s1-k-right { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.14em; }
+
+    /* headline */
+    #s1-chem {
+      position: absolute;
+      left: 70px;
+      top: 86px;
+      font-family: 'Anton', sans-serif;
+      font-size: 318px;
+      line-height: 1;
+      letter-spacing: -0.004em;
+      white-space: nowrap;
+      z-index: 6;
+      display: flex;
+    }
+    #s1-chem .let { display: inline-block; will-change: transform; }
+
+    /* + CODE block */
+    #s1-code-block {
+      position: absolute;
+      left: 72px;
+      top: 452px;
+      width: 1010px;
+      height: 316px;
+      background: var(--blue, #2338F5);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      padding-left: 26px;
+      box-sizing: border-box;
+      transform-origin: 30% 60%;
+    }
+    #s1-code-frame {
+      position: absolute;
+      left: 18px;
+      top: -18px;
+      right: -18px;
+      bottom: -18px;
+      border: 5px solid var(--ink, #101012);
+      z-index: 0;
+      pointer-events: none;
+    }
+    #s1-code {
+      position: relative;
+      z-index: 1;
+      font-family: 'Anton', sans-serif;
+      font-size: 292px;
+      line-height: 1;
+      letter-spacing: 0.002em;
+      color: var(--bone, #F2EEE3);
+      white-space: nowrap;
+      display: flex;
+      padding-bottom: 8px;
+    }
+
+    /* arrow */
+    #s1-arrow {
+      position: absolute;
+      left: 1116px;
+      top: 534px;
+      width: 360px;
+      height: 152px;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    /* question mark disc */
+    #s1-q {
+      position: absolute;
+      left: 1556px;
+      top: 462px;
+      width: 286px;
+      height: 286px;
+      z-index: 8;
+      transform-origin: 50% 50%;
+    }
+    #s1-q-disc {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--lime, #D6FF3B);
+      border: 12px solid var(--ink, #101012);
+      box-shadow: 14px 14px 0 var(--ink, #101012);
+      box-sizing: border-box;
+    }
+    #s1-q-mark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 218px;
+      line-height: 1;
+      color: var(--ink, #101012);
+      padding-bottom: 14px;
+      box-sizing: border-box;
+    }
+
+    /* flask */
+    #s1-flask {
+      position: absolute;
+      left: 1592px;
+      top: 92px;
+      width: 244px;
+      height: 350px;
+      z-index: 7;
+      transform-origin: 50% 95%;
+    }
+    #s1-flask svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    /* bottom strip */
+    #s1-rule {
+      position: absolute;
+      left: 76px;
+      top: 822px;
+      width: 1768px;
+      height: 5px;
+      background: var(--ink, #101012);
+      z-index: 4;
+      transform-origin: 0 50%;
+    }
+    #s1-chain {
+      position: absolute;
+      left: 76px;
+      top: 856px;
+      width: 420px;
+      height: 150px;
+      z-index: 5;
+    }
+    #s1-chain svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #s1-chain .s1-atom-h, #s1-chain .s1-atom-n { transform-box: fill-box; transform-origin: center; }
+    #s1-codecall {
+      position: absolute;
+      right: 76px;
+      top: 878px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      z-index: 5;
+      white-space: nowrap;
+    }
+    #s1-codecall .cc-dim { opacity: 0.55; font-weight: 700; }
+    #s1-codecall .cc-hl {
+      position: relative;
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 0 2px;
+      background: linear-gradient(to bottom, transparent 10%, var(--lime, #D6FF3B) 10%, var(--lime, #D6FF3B) 92%, transparent 92%);
+    }
+
+    .s1-grain {
+      position: absolute;
+      inset: 0;
+      background: url('assets/grain.png') repeat;
+      background-size: 512px 512px;
+      opacity: 0.85;
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080">
+    <div id="s1-world">
+      <div id="s1-bg" data-layout-ignore></div>
+      <div id="s1-hexbg" data-layout-ignore>
+        <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#101012" stroke-opacity="0.10" stroke-width="5">
+            <path d="M -80 950 L 40 880 L 160 950 L 160 1085 L 40 1155 L -80 1085 Z"/>
+            <path d="M 160 950 L 280 880 L 400 950 L 400 1085 L 280 1155 L 160 1085 Z"/>
+            <path d="M 400 950 L 520 880 L 640 950 L 640 1085 L 520 1155 L 400 1085 Z"/>
+            <path d="M 1710 90 L 1826 22 L 1942 90 L 1942 226 L 1826 294 L 1710 226 Z"/>
+            <path d="M 1494 90 L 1610 22 L 1746 90" stroke-dasharray="26 24"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="s1-kicker">
+        <div class="s1-k-left">
+          <span class="s1-k-name">H3N</span>
+          <span class="s1-k-bar"></span>
+          <span class="s1-k-sub">RÉSUMÉ SHOWREEL</span>
+        </div>
+        <div class="s1-k-right">CHEM &amp; SOFTWARE ENGINEER</div>
+      </div>
+
+      <div id="s1-chem" aria-label="CHEMISTRY">
+        <span class="let">C</span><span class="let">H</span><span class="let">E</span><span class="let">M</span><span class="let">I</span><span class="let">S</span><span class="let">T</span><span class="let">R</span><span class="let">Y</span>
+      </div>
+
+      <div id="s1-code-block" data-layout-allow-overflow>
+        <div id="s1-code-frame"></div>
+        <div id="s1-code">
+          <span class="let">+</span><span class="let">&nbsp;</span><span class="let">C</span><span class="let">O</span><span class="let">D</span><span class="let">E</span>
+        </div>
+      </div>
+
+      <svg id="s1-arrow" viewBox="0 0 360 152" fill="none" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+        <path id="s1-arrow-shaft" d="M 16 76 H 322" stroke="#101012" stroke-width="30" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+        <path id="s1-arrow-head" d="M 252 26 L 334 76 L 252 126" stroke="#101012" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+      </svg>
+
+      <div id="s1-q">
+        <div id="s1-q-disc"></div>
+        <div id="s1-q-mark">?</div>
+      </div>
+
+      <div id="s1-flask">
+        <svg viewBox="0 0 260 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="s1-flask-clip">
+              <path d="M 96 100 L 96 138 L 22 306 C 12 328 26 350 50 350 L 210 350 C 234 350 248 328 238 306 L 164 138 L 164 100 Z"/>
+            </clipPath>
+          </defs>
+          <!-- glass body -->
+          <path d="M 96 100 L 96 138 L 22 306 C 12 328 26 350 50 350 L 210 350 C 234 350 248 328 238 306 L 164 138 L 164 100 Z" fill="#F7F3E8" stroke="#101012" stroke-width="13" stroke-linejoin="round"/>
+          <!-- liquid -->
+          <g clip-path="url(#s1-flask-clip)">
+            <rect x="0" y="238" width="260" height="130" fill="#2338F5"/>
+            <path d="M 0 238 Q 32 222 65 238 T 130 238 T 195 238 T 260 238 L 260 258 L 0 258 Z" fill="#3D50FF"/>
+            <rect x="0" y="262" width="260" height="100" fill="#2338F5"/>
+            <!-- molecule floating in liquid -->
+            <g id="s1-flask-mol" transform="translate(130 306)">
+              <line x1="0" y1="0" x2="-46" y2="-28" stroke="#101012" stroke-width="9" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="46" y2="-28" stroke="#101012" stroke-width="9" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="0" y2="40" stroke="#101012" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="-52" cy="-32" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="8"/>
+              <circle cx="52" cy="-32" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="8"/>
+              <circle cx="0" cy="46" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="8"/>
+              <circle cx="0" cy="0" r="29" fill="#101012"/>
+              <text x="0" y="11" text-anchor="middle" font-family="Anton, sans-serif" font-size="32" fill="#F7F3E8">N</text>
+            </g>
+            <!-- bubbles -->
+            <circle class="s1-bub" cx="86" cy="330" r="11" fill="#D6FF3B" stroke="#101012" stroke-width="5"/>
+            <circle class="s1-bub" cx="176" cy="322" r="8" fill="#F7F3E8" stroke="#101012" stroke-width="5"/>
+            <circle class="s1-bub" cx="120" cy="336" r="6" fill="#D6FF3B" stroke="#101012" stroke-width="4"/>
+            <circle class="s1-bub" cx="196" cy="336" r="13" fill="#3D50FF" stroke="#101012" stroke-width="5"/>
+            <circle class="s1-bub" cx="62" cy="320" r="7" fill="#F7F3E8" stroke="#101012" stroke-width="4"/>
+          </g>
+          <!-- gloss + ticks -->
+          <path d="M 74 196 L 42 268" stroke="#F7F3E8" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+          <g stroke="#101012" stroke-width="7" stroke-linecap="round">
+            <path d="M 186 236 H 214"/>
+            <path d="M 196 268 H 222"/>
+            <path d="M 186 300 H 214"/>
+          </g>
+          <!-- rim -->
+          <rect x="78" y="52" width="104" height="30" rx="13" fill="#F7F3E8" stroke="#101012" stroke-width="13"/>
+          <path d="M 96 82 L 96 102 M 164 82 L 164 102" stroke="#101012" stroke-width="13" stroke-linecap="round"/>
+          <!-- side neck highlight -->
+          <path d="M 112 112 L 112 140" stroke="#101012" stroke-width="0"/>
+        </svg>
+      </div>
+
+      <div id="s1-rule"></div>
+
+      <div id="s1-chain" aria-hidden="true">
+        <svg viewBox="0 0 420 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#101012" stroke-width="9" stroke-linejoin="round">
+            <path class="s1-hex" d="M 56 28 L 100 52 L 100 102 L 56 126 L 12 102 L 12 52 Z"/>
+            <path class="s1-hex" d="M 172 28 L 216 52 L 216 102 L 172 126 L 128 102 L 128 52 Z"/>
+            <path class="s1-hex" d="M 288 28 L 332 52 L 332 102 L 288 126 L 244 102 L 244 52 Z"/>
+            <path d="M 100 77 H 128 M 216 77 H 244 M 332 77 H 372" stroke-linecap="round"/>
+          </g>
+          <g>
+            <circle cx="56" cy="77" r="15" fill="#101012"/>
+            <circle cx="172" cy="77" r="15" fill="#101012"/>
+            <circle class="s1-atom-h" cx="34" cy="42" r="12" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+            <circle class="s1-atom-h" cx="78" cy="42" r="12" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+            <circle class="s1-atom-n" cx="288" cy="77" r="30" fill="#2338F5" stroke="#101012" stroke-width="8"/>
+            <text x="288" y="88" text-anchor="middle" font-family="Anton, sans-serif" font-size="34" fill="#F7F3E8">N</text>
+            <circle class="s1-atom-h" cx="266" cy="38" r="14" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+            <circle class="s1-atom-h" cx="310" cy="38" r="14" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+            <circle class="s1-atom-h" cx="288" cy="132" r="14" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="s1-codecall" aria-label="react(chem, code) returns unknown">
+        <span>react(</span><span class="cc-hl">chem</span><span>,</span><span class="cc-hl">code</span><span>)</span>
+        <span class="cc-dim">&nbsp;→&nbsp;?</span>
+      </div>
+
+      <div class="s1-grain" data-layout-ignore></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // frame 0 is the full poster: CHEMISTRY + flask + context strip already in place.
+      // headline letters ripple upward on the opening beat
+      tl.fromTo('#s1-chem .let',
+        { y: 0 },
+        { keyframes: [
+            { y: -20, duration: 0.15, ease: 'power2.out' },
+            { y: 0, duration: 0.34, ease: 'elastic.out(1, 0.55)' }
+          ], stagger: 0.035 }, 0.02);
+      tl.fromTo('#s1-kicker', { x: -18 }, { x: 0, duration: 0.4, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s1-codecall', { x: 26 }, { x: 0, duration: 0.45, ease: 'expo.out' }, 0.0);
+
+      // flask present at frame 0, gentle idle bob on the liquid molecule
+      tl.fromTo('#s1-flask-mol', { y: -8, rotation: -4 }, { y: 8, rotation: 4, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.0);
+
+      // bubbles rising (finite repeats)
+      gsap.utils.toArray('.s1-bub').forEach((b, i) => {
+        tl.fromTo(b,
+          { y: 14, opacity: 0, scale: 0.5 },
+          { keyframes: [
+              { y: -18, opacity: 1, scale: 1, duration: 0.32, ease: 'sine.out' },
+              { y: -96, opacity: 0, scale: 1.15, duration: 0.52, ease: 'sine.in' }
+            ], repeat: 1 },
+          0.08 + i * 0.11);
+      });
+
+      // 0.46 s: "+ CODE" cobalt block slams in and lands on 0.5 beat
+      tl.fromTo('#s1-code-block',
+        { y: -150, rotation: -3.5, opacity: 0, filter: 'blur(14px)' },
+        { y: 0, rotation: 0, opacity: 1, filter: 'blur(0px)', duration: 0.44, ease: 'expo.out' }, 0.37);
+      tl.fromTo('#s1-code .let',
+        { y: 46 },
+        { y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.028 }, 0.37);
+      // flask reacts to the impact
+      tl.to('#s1-flask', { rotation: -8, duration: 0.07, ease: 'power2.out' }, 0.52);
+      tl.to('#s1-flask', { rotation: 5, duration: 0.10, ease: 'power1.inOut' }, 0.59);
+      tl.to('#s1-flask', { rotation: 0, duration: 0.42, ease: 'elastic.out(1, 0.55)' }, 0.69);
+      tl.fromTo('#s1-flask', { scale: 0.94 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }, 0.52);
+
+      // atoms snap on the 0.5 beat
+      tl.fromTo('#s1-chain .s1-atom-h', { scale: 1 }, { scale: 1.28, duration: 0.11, yoyo: true, repeat: 1, ease: 'power2.out', stagger: 0.04 }, 0.50);
+      tl.fromTo('#s1-chain .s1-atom-n', { scale: 1 }, { scale: 1.2, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.52);
+
+      // 1.0 s: reaction arrow draws + question disc pops
+      tl.fromTo('#s1-arrow-shaft', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.20, ease: 'power2.out' }, 0.98);
+      tl.fromTo('#s1-arrow-head', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.16, ease: 'power2.out' }, 1.10);
+      tl.fromTo('#s1-q', { scale: 0, rotation: -38 }, { scale: 1, rotation: 0, duration: 0.48, ease: 'back.out(2.4)' }, 1.0);
+      tl.fromTo('#s1-q-mark', { rotation: 20, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 1.04);
+      tl.to('#s1-q-mark', { rotation: -9, duration: 0.08, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.46);
+
+      // 1.56 s: squash, then the question disc becomes the next world (bone paper)
+      tl.to('#s1-q', { scale: 0.86, duration: 0.05, ease: 'power2.in' }, 1.55);
+      tl.to('#s1-q-mark', { opacity: 0, duration: 0.06, ease: 'power1.in' }, 1.58);
+      tl.set('#s1-q', { zIndex: 30 }, 1.59);
+      tl.to('#s1-q', { scale: 17, duration: 0.38, ease: 'power2.in' }, 1.60);
+      tl.to('#s1-q-disc', { backgroundColor: '#F2EEE3', borderColor: 'rgba(16,16,18,0)', boxShadow: '0px 0px 0px rgba(16,16,18,0)', duration: 0.32, ease: 'power2.in' }, 1.60);
+      tl.to('#s1-world', { scale: 0.965, duration: 0.38, ease: 'power2.in' }, 1.60);
+
+      window.__timelines['s1-hook'] = tl;
+    })();
+  </script>
+</template>

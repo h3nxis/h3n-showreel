@@ -1,0 +1,333 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--bone, #F2EEE3);
+      font-family: 'Archivo', sans-serif;
+    }
+    #s3-bg {
+      position: absolute;
+      inset: 0;
+      background-color: var(--blue, #2338F5);
+      background-image:
+        linear-gradient(to right, rgba(242,238,227,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(242,238,227,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(242,238,227,0.095) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(242,238,227,0.095) 2px, transparent 2px);
+      background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+      background-position: 30px 40px;
+      z-index: 0;
+    }
+    #s3-bg::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; width: 22px; height: 100%;
+      background: var(--lime, #D6FF3B);
+    }
+
+    /* giant braces framing the world */
+    .s3-brace {
+      position: absolute;
+      top: 44px;
+      font-family: 'Anton', sans-serif;
+      font-size: 900px;
+      line-height: 1;
+      color: var(--lime, #D6FF3B);
+      z-index: 3;
+      user-select: none;
+    }
+    #s3-brace-l { left: -150px; }
+    #s3-brace-r { right: -150px; }
+
+    /* title */
+    #s3-head { position: absolute; left: 252px; top: 84px; z-index: 10; }
+    .s3-mask { overflow: hidden; padding-right: 24px; }
+    .s3-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 184px;
+      line-height: 1.0;
+      letter-spacing: -0.002em;
+      white-space: nowrap;
+      display: flex;
+      color: var(--bone, #F2EEE3);
+    }
+    #s3-t2 { margin-top: -16px; }
+    .s3-title .let { display: inline-block; }
+
+    #s3-sub {
+      margin-top: 22px;
+      margin-left: 4px;
+      font-family: 'Anton', sans-serif;
+      font-size: 84px;
+      line-height: 1;
+      letter-spacing: 0.004em;
+      white-space: nowrap;
+      color: var(--bone, #F2EEE3);
+    }
+    #s3-sub .s3-w2 { color: var(--orange, #FF4A14); }
+
+    /* code panel */
+    #s3-panel {
+      position: absolute;
+      left: 1000px;
+      top: 116px;
+      width: 630px;
+      height: 452px;
+      background: var(--ink, #101012);
+      border-radius: 22px;
+      box-shadow: 14px 14px 0 #1826B8;
+      z-index: 12;
+      overflow: hidden;
+    }
+    #s3-panel-head {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px 0 32px;
+      border-bottom: 2px solid rgba(242,238,227,0.16);
+    }
+    #s3-file {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 30px;
+      color: var(--bone, #F2EEE3);
+      letter-spacing: 0.01em;
+    }
+    #s3-file i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--orange, #FF4A14);
+      display: block;
+    }
+    #s3-run {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--ink, #101012);
+      background: var(--lime, #D6FF3B);
+      padding: 13px 22px 14px 22px;
+      border-radius: 10px;
+      letter-spacing: 0.02em;
+      transform-origin: 50% 50%;
+      white-space: nowrap;
+    }
+    #s3-codearea {
+      position: relative;
+      padding: 38px 30px 30px 34px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.78;
+      letter-spacing: -0.02em;
+      white-space: normal;
+    }
+    #s3-hl {
+      position: absolute;
+      left: 14px;
+      top: 34px;
+      width: 602px;
+      height: 64px;
+      background: rgba(214, 255, 59, 0.15);
+      border-left: 7px solid var(--lime, #D6FF3B);
+      border-radius: 6px;
+      opacity: 0;
+      z-index: 0;
+    }
+    .s3-line { position: relative; z-index: 1; display: block; height: 71px; white-space: pre; }
+    .tk-lime { color: var(--lime, #D6FF3B); }
+    .tk-orange { color: var(--orange, #FF4A14); }
+    .tk-bone { color: var(--bone, #F2EEE3); }
+    .tk-dim { color: #8E9BFF; }
+
+    /* call + result token */
+    #s3-call {
+      position: absolute;
+      left: 250px;
+      top: 664px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      z-index: 14;
+    }
+    #s3-call .tk-prompt { color: var(--lime, #D6FF3B); font-weight: 800; margin-right: 14px; }
+    #s3-call .tk-str { color: var(--lime, #D6FF3B); }
+
+    #s3-token {
+      position: absolute;
+      left: 250px;
+      top: 736px;
+      width: 300px;
+      height: 108px;
+      background: var(--lime, #D6FF3B);
+      border-radius: 16px;
+      box-shadow: 9px 9px 0 var(--ink, #101012);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 66px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--ink, #101012);
+      white-space: nowrap;
+      z-index: 15;
+      transform-origin: 50% 50%;
+    }
+    #s3-token .tk-q { color: var(--orange-deep, #D8370A); }
+    #s3-token-text { display: inline-block; }
+
+    /* cursor */
+    #s3-cursor {
+      position: absolute;
+      left: 1760px;
+      top: 660px;
+      width: 74px;
+      height: 112px;
+      z-index: 30;
+      transform-origin: 8% 6%;
+      filter: drop-shadow(5px 6px 0 rgba(16,16,18,0.55));
+    }
+    #s3-cursor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .s3-grain {
+      position: absolute;
+      inset: 0;
+      background: url('assets/grain.png') repeat;
+      background-size: 512px 512px;
+      opacity: 0.85;
+      z-index: 90;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3-code" data-width="1920" data-height="1080">
+    <div id="s3-bg" data-layout-ignore></div>
+
+    <div class="s3-brace" id="s3-brace-l" data-layout-ignore>{</div>
+    <div class="s3-brace" id="s3-brace-r" data-layout-ignore>}</div>
+
+    <div id="s3-head">
+      <div class="s3-mask">
+        <div class="s3-title" id="s3-t1" aria-label="SOFTWARE">
+          <span class="let">S</span><span class="let">O</span><span class="let">F</span><span class="let">T</span><span class="let">W</span><span class="let">A</span><span class="let">R</span><span class="let">E</span>
+        </div>
+      </div>
+      <div class="s3-mask">
+        <div class="s3-title" id="s3-t2" aria-label="ENGINEER">
+          <span class="let">E</span><span class="let">N</span><span class="let">G</span><span class="let">I</span><span class="let">N</span><span class="let">E</span><span class="let">E</span><span class="let">R</span>
+        </div>
+      </div>
+      <div id="s3-sub"><span class="s3-w1">LOGIC, </span><span class="s3-w2">COMPILED.</span></div>
+    </div>
+
+    <div id="s3-panel">
+      <div id="s3-panel-head">
+        <div id="s3-file"><i></i>react.js</div>
+        <div id="s3-run">RUN ▶</div>
+      </div>
+      <div id="s3-codearea">
+        <div id="s3-hl"></div>
+        <span class="s3-line" id="s3-line1"><span class="tk-lime">const</span><span class="tk-bone"> react = (c, s) =&gt;</span></span>
+        <span class="s3-line" id="s3-line2"><span class="tk-bone">  c </span><span class="tk-orange">&amp;&amp;</span><span class="tk-bone"> s </span><span class="tk-orange">?</span><span class="tk-orange"> "H3N"</span><span class="tk-bone"> : </span><span class="tk-lime">null</span><span class="tk-bone">;</span></span>
+        <span class="s3-line" id="s3-line3"><span class="tk-bone">react(</span><span class="tk-orange">"CHEM"</span><span class="tk-bone">, </span><span class="tk-orange">"CODE"</span><span class="tk-bone">);</span></span>
+      </div>
+    </div>
+
+    <div id="s3-call" aria-label="react CHEM CODE">
+      <span class="tk-prompt">&gt;</span><span class="tk-bone">react(</span><span class="tk-str">"CHEM"</span><span class="tk-bone">, </span><span class="tk-str">"CODE"</span><span class="tk-bone">)</span>
+    </div>
+
+    <div id="s3-token" aria-label="H3N"><span id="s3-token-text"><span class="tk-q">"</span>H3N<span class="tk-q">"</span></span></div>
+
+    <div id="s3-cursor" data-layout-ignore>
+      <svg viewBox="0 0 74 112" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 6 6 L 6 86 L 24 68 L 40 104 L 54 98 L 38 62 L 64 62 Z" fill="#F2EEE3" stroke="#101012" stroke-width="7" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="s3-grain" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- braces slam in from the edges ----
+      tl.fromTo('#s3-brace-l', { x: -330, autoAlpha: 0, filter: 'blur(14px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.44, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s3-brace-r', { x: 330, autoAlpha: 0, filter: 'blur(14px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.44, ease: 'expo.out' }, 0.02);
+
+      // ---- headline ----
+      tl.fromTo('#s3-t1 .let', { yPercent: 114 }, { yPercent: 0, duration: 0.5, ease: 'expo.out', stagger: 0.026 }, 0.05);
+      tl.fromTo('#s3-t2 .let', { yPercent: 114 }, { yPercent: 0, duration: 0.5, ease: 'expo.out', stagger: 0.026 }, 0.17);
+      tl.fromTo('#s3-sub', { autoAlpha: 0, y: 28, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power4.out' }, 0.56);
+
+      // ---- code panel ----
+      tl.fromTo('#s3-panel', { x: 120, autoAlpha: 0, rotation: 1.6 }, { x: 0, autoAlpha: 1, rotation: 0, duration: 0.52, ease: 'expo.out' }, 0.24);
+
+      const reveal = (sel, t, dur, steps) => {
+        tl.fromTo(sel, { clipPath: 'inset(-12% 102% -12% -2%)' }, { clipPath: 'inset(-12% -2% -12% -2%)', duration: dur, ease: 'steps(' + steps + ')' }, t);
+      };
+      reveal('#s3-line1', 0.76, 0.28, 16);
+      reveal('#s3-line2', 1.04, 0.28, 17);
+      reveal('#s3-line3', 1.30, 0.22, 15);
+
+      // ---- cursor flies to RUN and clicks at 1.50 ----
+      tl.fromTo('#s3-cursor', { x: 0, y: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 1.10);
+      tl.to('#s3-cursor', { x: -180, y: -486, duration: 0.34, ease: 'power3.out' }, 1.12);
+      tl.to('#s3-cursor', { scale: 0.84, duration: 0.06, ease: 'power2.in' }, 1.48);
+      tl.to('#s3-cursor', { scale: 1, duration: 0.16, ease: 'back.out(2.4)' }, 1.54);
+
+      // RUN button press
+      tl.to('#s3-run', { scale: 0.88, backgroundColor: '#F2EEE3', duration: 0.06, ease: 'power2.in' }, 1.49);
+      tl.to('#s3-run', { scale: 1, backgroundColor: '#D6FF3B', duration: 0.24, ease: 'back.out(2.2)' }, 1.55);
+
+      // execution trace
+      tl.fromTo('#s3-hl', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 1.56);
+      tl.set('#s3-hl', { y: 71 }, 1.74);
+      tl.set('#s3-hl', { y: 142 }, 1.90);
+      tl.to('#s3-hl', { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, 2.04);
+
+      // call line types in while the function runs
+      reveal('#s3-call', 1.60, 0.3, 18);
+
+      // result token pops on the 8.0 downbeat (local 2.0)
+      tl.fromTo('#s3-token', { autoAlpha: 0, scale: 0.2, rotation: -8, y: 14 }, { autoAlpha: 1, scale: 1, rotation: 0, y: 0, duration: 0.42, ease: 'back.out(2.4)' }, 2.0);
+      tl.to('#s3-token', { scale: 1.05, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, 2.52);
+
+      // cursor leaves after the click
+      tl.to('#s3-cursor', { x: 74, y: 118, autoAlpha: 0, duration: 0.34, ease: 'power2.in' }, 1.94);
+
+      // ---- clear the stage, then the output token becomes the next world ----
+      tl.to(['#s3-brace-l', '#s3-brace-r', '#s3-head', '#s3-panel', '#s3-call'], {
+        autoAlpha: 0, filter: 'blur(10px)', duration: 0.26, ease: 'power2.in', stagger: 0.02
+      }, 2.86);
+
+      tl.set('#s3-token', { zIndex: 60 }, 2.92);
+      tl.to('#s3-token', { x: 560, y: -250, scale: 1.7, duration: 0.42, ease: 'power3.inOut' }, 2.94);
+      tl.to('#s3-token', { boxShadow: '0px 0px 0px rgba(16,16,18,0)', duration: 0.2, ease: 'power1.in' }, 3.36);
+      tl.to('#s3-token-text', { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, 3.36);
+      tl.to('#s3-token', { scale: 30, duration: 0.44, ease: 'power3.in' }, 3.36);
+
+      window.__timelines['s3-code'] = tl;
+    })();
+  </script>
+</template>

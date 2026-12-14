@@ -1,0 +1,148 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Paper ground","default":"#F2EEE3"},
+    {"id":"color-ink","type":"color","label":"Ink","default":"#101012"},
+    {"id":"color-orange","type":"color","label":"Oxide orange","default":"#FF4A14"},
+    {"id":"color-blue","type":"color","label":"Cobalt","default":"#2338F5"},
+    {"id":"color-lime","type":"color","label":"Acid lime","default":"#D6FF3B"},
+    {"id":"name","type":"string","label":"Name","default":"H3N"},
+    {"id":"role","type":"string","label":"Role line","default":"CHEM & SOFTWARE ENGINEER"},
+    {"id":"tagline","type":"string","label":"Tagline","default":"THE COMPOUND ENGINEER"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #F2EEE3;
+        --ink: #101012;
+        --bone: #F2EEE3;
+        --orange: #FF4A14;
+        --orange-deep: #D8370A;
+        --blue: #2338F5;
+        --blue-lite: #6F7DFF;
+        --lime: #D6FF3B;
+        --font-display: 'Anton', sans-serif;
+        --font-body: 'Archivo', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="s1-hook"
+        class="clip"
+        data-composition-id="s1-hook"
+        data-composition-src="compositions/s1-hook.html"
+        data-start="0"
+        data-duration="2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="s2-chem"
+        class="clip"
+        data-composition-id="s2-chem"
+        data-composition-src="compositions/s2-chem.html"
+        data-start="2"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="s3-code"
+        class="clip"
+        data-composition-id="s3-code"
+        data-composition-src="compositions/s3-code.html"
+        data-start="6"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="s4-fusion"
+        class="clip"
+        data-composition-id="s4-fusion"
+        data-composition-src="compositions/s4-fusion.html"
+        data-start="10"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="s5-montage"
+        class="clip"
+        data-composition-id="s5-montage"
+        data-composition-src="compositions/s5-montage.html"
+        data-start="14"
+        data-duration="2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="s6-endcard"
+        class="clip"
+        data-composition-id="s6-endcard"
+        data-composition-src="compositions/s6-endcard.html"
+        data-start="16"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <audio
+        id="soundtrack"
+        class="clip"
+        data-start="0"
+        data-duration="20"
+        data-track-index="10"
+        data-volume="1"
+        data-timeline-role="music"
+        src="assets/audio/h3n-showreel-mix.wav"
+        preload="auto"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

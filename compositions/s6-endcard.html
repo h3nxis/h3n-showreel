@@ -1,0 +1,204 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--ink, #101012);
+      font-family: 'Archivo', sans-serif;
+    }
+    #s6-bg {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bone, #F2EEE3);
+      background-image:
+        linear-gradient(to right, rgba(16,16,18,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(16,16,18,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(16,16,18,0.09) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(16,16,18,0.09) 2px, transparent 2px);
+      background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+      background-position: 18px 20px;
+      z-index: 0;
+    }
+    #s6-bg::before {
+      content: '';
+      position: absolute; left: 0; top: 0; width: 22px; height: 100%;
+      background: var(--orange, #FF4A14);
+    }
+    #s6-bg::after {
+      content: '';
+      position: absolute; right: 0; top: 0; width: 22px; height: 100%;
+      background: var(--blue, #2338F5);
+    }
+
+    #s6-hexspin { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 50%; }
+    #s6-hexspin svg { width: 100%; height: 100%; display: block; }
+
+    /* kicker */
+    #s6-kicker {
+      position: absolute; left: 0; top: 158px; width: 1920px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: 0.2em;
+      color: var(--ink, #101012);
+      white-space: nowrap;
+      z-index: 10;
+    }
+    #s6-kicker .kw { display: inline-block; }
+    #s6-hl { position: relative; display: inline-block; padding: 8px 12px 7px 14px; margin: 0 4px 0 10px; }
+    #s6-hl-bar {
+      position: absolute; left: 0; right: 0; top: 4px; bottom: 2px;
+      background: var(--lime, #D6FF3B);
+      transform-origin: 0 50%;
+      z-index: 0;
+    }
+    #s6-hl-txt { position: relative; z-index: 1; }
+
+    /* braces + wordmark (word geometry matches s5 shot 8) */
+    .s6-brace {
+      position: absolute;
+      top: 174px;
+      font-family: 'Anton', sans-serif;
+      font-size: 640px;
+      line-height: 1;
+      color: var(--blue, #2338F5);
+      z-index: 11;
+      user-select: none;
+    }
+    #s6-brace-l { left: 244px; }
+    #s6-brace-r { left: 1444px; }
+
+    #s6-word {
+      position: absolute; left: 0; top: 232px; width: 1920px; z-index: 12;
+      display: flex; justify-content: center; align-items: baseline;
+      font-family: 'Anton', sans-serif; font-size: 580px; line-height: 1; letter-spacing: -0.008em; white-space: nowrap;
+    }
+    #s6-word .w-h { color: var(--ink, #101012); }
+    #s6-word .w-3 { color: var(--orange-deep, #D8370A); font-size: 0.6em; position: relative; top: 0.155em; margin: 0 10px 0 16px; }
+    #s6-word .w-n { color: var(--blue, #2338F5); }
+
+    /* role bar */
+    #s6-role-wrap {
+      position: absolute; left: 0; top: 852px; width: 1920px;
+      display: flex; justify-content: center;
+      z-index: 13;
+    }
+    #s6-role {
+      display: block;
+      height: 98px;
+      line-height: 94px;
+      padding: 0 58px;
+      background: var(--ink, #101012);
+      border-radius: 10px;
+      box-shadow: 11px 11px 0 var(--orange, #FF4A14);
+      font-family: 'Anton', sans-serif;
+      font-size: 64px;
+      letter-spacing: 0.055em;
+      color: var(--bone, #F2EEE3);
+      white-space: nowrap;
+    }
+    #s6-role .amp { color: var(--lime, #D6FF3B); margin: 0 10px; }
+
+    #s6-deco { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    #s6-deco svg { width: 100%; height: 100%; display: block; }
+
+    .s6-grain {
+      position: absolute; inset: 0;
+      background: url('assets/grain.png') repeat;
+      background-size: 512px 512px;
+      opacity: 0.85; z-index: 90; pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6-endcard" data-width="1920" data-height="1080">
+    <div id="s6-bg" data-layout-ignore></div>
+
+    <div id="s6-hexspin" data-layout-ignore>
+      <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="1600,560 1410,231 1030,231 840,560 1030,889 1410,889" stroke="#101012" stroke-opacity="0.055" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="1120,320 1015,138 805,138 700,320 805,502 1015,502" stroke="#101012" stroke-opacity="0.04" stroke-width="5" stroke-dasharray="14 18" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div id="s6-deco" data-layout-ignore>
+      <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#101012" stroke-opacity="0.10" stroke-width="6" stroke-linejoin="round">
+          <path d="M 168 196 L 250 149 L 332 196 L 332 290 L 250 337 L 168 290 Z"/>
+          <path d="M 1596 792 L 1678 745 L 1760 792 L 1760 886 L 1678 933 L 1596 886 Z"/>
+          <path d="M 1760 792 L 1842 745 L 1924 792 L 1924 886 L 1842 933 L 1760 886 Z"/>
+        </g>
+        <g fill="#101012" fill-opacity="0.10">
+          <circle cx="250" cy="243" r="13"/>
+          <circle cx="1678" cy="839" r="13"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="s6-kicker">
+      <span class="kw">THE</span><span id="s6-hl"><i id="s6-hl-bar"></i><span id="s6-hl-txt">COMPOUND</span></span><span class="kw">ENGINEER</span>
+    </div>
+
+    <div class="s6-brace" id="s6-brace-l" data-layout-ignore>{</div>
+    <div class="s6-brace" id="s6-brace-r" data-layout-ignore>}</div>
+
+    <div id="s6-word" aria-label="H3N">
+      <span class="w-h">H</span><span class="w-3">3</span><span class="w-n">N</span>
+    </div>
+
+    <div id="s6-role-wrap">
+      <div id="s6-role">CHEM<span class="amp">&amp;</span>SOFTWARE ENGINEER</div>
+    </div>
+
+    <div class="s6-grain" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // optional variable binding (Studio Variables): rebind role line + tagline if changed
+      try {
+        const V = window.__hyperframes && window.__hyperframes.getVariables ? window.__hyperframes.getVariables() : null;
+        if (V && typeof V.role === 'string' && V.role.indexOf('&') > -1) {
+          const parts = V.role.split('&');
+          const roleEl = document.getElementById('s6-role');
+          if (roleEl) roleEl.innerHTML = parts[0].trim() + '<span class="amp">&amp;</span>' + parts.slice(1).join('&').trim();
+        }
+        if (V && typeof V.tagline === 'string' && V.tagline.toUpperCase().indexOf('COMPOUND') > -1) {
+          const t = document.getElementById('s6-kicker');
+          const words = V.tagline.toUpperCase().split(/\s+/);
+          t.innerHTML = words.map(w => w === 'COMPOUND'
+            ? '<span id="s6-hl"><i id="s6-hl-bar"></i><span id="s6-hl-txt">' + w + '</span></span>'
+            : '<span class="kw">' + w + '</span>').join('');
+        }
+      } catch (e) {}
+
+      // slow hex drift for the whole card
+      tl.fromTo('#s6-hexspin', { rotation: -4 }, { rotation: 12, duration: 4.0, ease: 'none' }, 0);
+
+      // 16.0 — braces slam around the wordmark (which match-cuts in from the montage)
+      tl.fromTo('#s6-brace-l', { x: -380, rotation: -10, autoAlpha: 0, filter: 'blur(12px)' }, { x: 0, rotation: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.42, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s6-brace-r', { x: 380, rotation: 10, autoAlpha: 0, filter: 'blur(12px)' }, { x: 0, rotation: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.42, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s6-word', { scale: 1 }, { scale: 1.035, duration: 0.07, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.15);
+
+      // kicker
+      tl.fromTo('#s6-kicker', { autoAlpha: 0, y: 18, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power4.out' }, 0.20);
+      tl.fromTo('#s6-hl-bar', { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: 'power3.out' }, 0.42);
+
+      // role bar flies in from the left
+      tl.fromTo('#s6-role', { x: -1180, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out' }, 0.42);
+
+      window.__timelines['s6-endcard'] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,20 @@
+# HyperFrames runtime caches and outputs
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+renders/
+node_modules/
+
+# working artifacts (snapshots, logs, analysis) — everything in tools/ except the soundtrack builder and its SFX sources
+tools/*
+!tools/make_soundtrack.py
+!tools/sfx_src/
+!tools/sfx_src/**
+
+# pre-master audio (regenerate with tools/make_soundtrack.py)
+assets/audio/h3n-score-raw.wav
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini

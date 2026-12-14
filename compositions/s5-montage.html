@@ -1,0 +1,292 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Archivo', sans-serif; color: #101012; }
+    .s5-shot { position: absolute; inset: 0; overflow: hidden; }
+    .s5-in { position: absolute; inset: 0; overflow: hidden; }
+    .s5-bg { position: absolute; inset: 0; z-index: 0; }
+    .s5-grid {
+      background-image:
+        linear-gradient(to right, rgba(16,16,18,0.07) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(16,16,18,0.07) 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(16,16,18,0.10) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(16,16,18,0.10) 2px, transparent 2px);
+      background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+      background-position: 18px 20px;
+    }
+    .s5-big {
+      position: absolute; left: 0; width: 1920px; text-align: center;
+      font-family: 'Anton', sans-serif; line-height: 1; letter-spacing: -0.004em; white-space: nowrap;
+    }
+    .s5-grain {
+      position: absolute; inset: 0; background: url('assets/grain.png') repeat; background-size: 512px 512px;
+      opacity: 0.85; z-index: 40; pointer-events: none;
+    }
+
+    /* shot 1: BOND. */
+    #s5-atoms { position: absolute; left: 0; top: 128px; width: 1920px; display: flex; justify-content: center; align-items: center; gap: 0; z-index: 2; }
+    .s5-at { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Anton', sans-serif; line-height: 1; box-sizing: border-box; }
+    #s5-at-n { width: 208px; height: 208px; background: #2338F5; border: 13px solid #101012; color: #F2EEE3; font-size: 118px; padding-bottom: 8px; }
+    #s5-at-h { width: 156px; height: 156px; background: #F2EEE3; border: 13px solid #101012; color: #101012; font-size: 86px; padding-bottom: 6px; }
+    #s5-bondbar { width: 172px; height: 26px; background: #D6FF3B; border: 9px solid #101012; border-radius: 13px; margin: 0 -8px; z-index: 3; box-sizing: border-box; }
+    #s5-bond-word { top: 444px; font-size: 372px; color: #101012; z-index: 2; }
+    #s5-bond-word .s5-hl { position: relative; display: inline-block; }
+    #s5-bond-word .s5-hl i { position: absolute; left: -10px; right: -16px; bottom: 8px; height: 64px; background: #D6FF3B; z-index: 0; transform-origin: 0 50%; }
+    #s5-bond-word .s5-hl span { position: relative; z-index: 1; }
+
+    /* shot 2: BUILD. */
+    #s5-build-row { position: absolute; left: 0; top: 296px; width: 1920px; display: flex; justify-content: center; align-items: center; gap: 8px; z-index: 2; }
+    .s5-brc { font-family: 'Anton', sans-serif; font-size: 560px; line-height: 1; color: #D6FF3B; }
+    #s5-build-word { font-family: 'Anton', sans-serif; font-size: 306px; line-height: 1; color: #F2EEE3; letter-spacing: -0.004em; white-space: nowrap; padding-bottom: 14px; }
+    #s5-build-word .dot { color: #D6FF3B; }
+    #s5-build-sub { position: absolute; left: 0; top: 880px; width: 1920px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 34px; letter-spacing: 0.16em; color: #D6FF3B; z-index: 2; }
+
+    /* shot 3: REACT. */
+    #s5-flask { position: absolute; left: 186px; top: 258px; width: 392px; height: 560px; z-index: 2; transform-origin: 50% 92%; }
+    #s5-flask svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #s5-react-word { position: absolute; left: 690px; top: 322px; font-family: 'Anton', sans-serif; font-size: 336px; line-height: 1; color: #101012; white-space: nowrap; z-index: 2; }
+    #s5-react-word .dot { color: #D8370A; }
+    #s5-react-eq { position: absolute; left: 706px; top: 720px; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 50px; line-height: 1; color: #101012; white-space: nowrap; z-index: 2; letter-spacing: -0.02em; }
+    #s5-react-eq .sub { font-size: 0.62em; vertical-align: -0.2em; }
+    #s5-react-eq .hl { display: inline-block; background: #D6FF3B; padding: 0 8px 0 6px; margin-right: 2px; border-radius: 4px; box-shadow: 4px 4px 0 #101012; }
+    #s5-react-eq .op { color: #D8370A; }
+
+    /* shot 4: RUN. */
+    #s5-play { position: absolute; left: 218px; top: 372px; width: 236px; height: 274px; z-index: 2; }
+    #s5-play svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #s5-run-word { position: absolute; left: 510px; top: 336px; font-family: 'Anton', sans-serif; font-size: 404px; line-height: 1; color: #D6FF3B; white-space: nowrap; z-index: 2; letter-spacing: -0.004em; }
+    #s5-run-cmd { position: absolute; left: 528px; top: 792px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 46px; line-height: 1; color: #F2EEE3; white-space: nowrap; z-index: 2; letter-spacing: -0.02em; }
+    #s5-run-cmd .p { color: #D6FF3B; font-weight: 800; margin-right: 14px; }
+    #s5-run-cmd .s { color: #D6FF3B; }
+    #s5-run-cmd .caret { display: inline-block; width: 22px; height: 46px; background: #D6FF3B; margin-left: 10px; vertical-align: -6px; }
+
+    /* shot 5: SHIP. */
+    #s5-ship-word { position: absolute; left: 92px; top: 330px; font-family: 'Anton', sans-serif; font-size: 396px; line-height: 1; color: #101012; white-space: nowrap; z-index: 2; }
+    #s5-ship-tile {
+      position: absolute; left: 1300px; top: 268px; width: 430px; height: 430px;
+      background: #D6FF3B; border: 14px solid #101012; border-radius: 44px;
+      box-shadow: 18px 18px 0 #101012; box-sizing: border-box; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #s5-ship-tile svg { width: 260px; height: 260px; display: block; overflow: visible; }
+    #s5-ship-sub { position: absolute; left: 100px; top: 806px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 36px; letter-spacing: 0.14em; color: #101012; z-index: 2; }
+
+    /* shot 6: COMPOUND. */
+    #s5-comp-band {
+      position: absolute; left: -60px; top: 378px; width: 2040px; height: 330px;
+      background: #D6FF3B; z-index: 2; display: flex; align-items: center; justify-content: center;
+    }
+    #s5-comp-word { font-family: 'Anton', sans-serif; font-size: 248px; line-height: 1; color: #101012; letter-spacing: 0.002em; white-space: nowrap; padding-bottom: 10px; }
+    #s5-comp-top, #s5-comp-bot {
+      position: absolute; left: 0; width: 1920px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; letter-spacing: 0.2em; color: #F2EEE3; z-index: 2;
+    }
+    #s5-comp-top { top: 270px; }
+    #s5-comp-bot { top: 764px; }
+
+    /* shot 7: ONE NAME. */
+    #s5-onename { position: absolute; left: 0; top: 356px; width: 1920px; display: flex; justify-content: center; align-items: center; gap: 34px; font-family: 'Anton', sans-serif; font-size: 300px; line-height: 1; white-space: nowrap; z-index: 2; }
+    #s5-one { color: #101012; }
+    #s5-name { color: #101012; background: #D6FF3B; padding: 0 26px 6px 26px; box-shadow: 12px 12px 0 #101012; }
+
+    /* shot 8: H3N (matches end card geometry) */
+    #s5-h3n-bg { background: #101012; }
+    #s5-h3n-hex { position: absolute; inset: 0; z-index: 1; }
+    #s5-h3n-hex svg { width: 100%; height: 100%; display: block; }
+    #s5-h3n-word {
+      position: absolute; left: 0; top: 232px; width: 1920px; z-index: 3;
+      display: flex; justify-content: center; align-items: baseline;
+      font-family: 'Anton', sans-serif; font-size: 580px; line-height: 1; letter-spacing: -0.008em; white-space: nowrap;
+    }
+    #s5-h3n-word .w-h { color: #F2EEE3; }
+    #s5-h3n-word .w-3 { color: #FF4A14; font-size: 0.6em; position: relative; top: 0.155em; margin: 0 10px 0 16px; }
+    #s5-h3n-word .w-n { color: #5E6EFF; }
+  </style>
+
+  <div id="root" data-composition-id="s5-montage" data-width="1920" data-height="1080">
+
+    <!-- 1. BOND. -->
+    <div class="clip s5-shot" id="s5-sh1" data-start="0" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in1">
+        <div class="s5-bg" style="background:#FF4A14"></div>
+        <div id="s5-atoms">
+          <div class="s5-at" id="s5-at-n">N</div>
+          <div id="s5-bondbar"></div>
+          <div class="s5-at" id="s5-at-h">H</div>
+        </div>
+        <div class="s5-big" id="s5-bond-word"><span class="s5-hl"><i id="s5-bond-hl"></i><span>BOND.</span></span></div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 2. BUILD. -->
+    <div class="clip s5-shot" id="s5-sh2" data-start="0.25" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in2">
+        <div class="s5-bg" style="background:#2338F5"></div>
+        <div id="s5-build-row">
+          <div class="s5-brc" id="s5-brc-l">{</div>
+          <div id="s5-build-word">BUILD<span class="dot">.</span></div>
+          <div class="s5-brc" id="s5-brc-r">}</div>
+        </div>
+        <div id="s5-build-sub">DESIGN · CODE · SHIP</div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 3. REACT. -->
+    <div class="clip s5-shot" id="s5-sh3" data-start="0.5" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in3">
+        <div class="s5-bg s5-grid" style="background-color:#F2EEE3"></div>
+        <div id="s5-flask">
+          <svg viewBox="0 0 260 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="s5-flask-clip">
+                <path d="M 96 100 L 96 138 L 22 306 C 12 328 26 350 50 350 L 210 350 C 234 350 248 328 238 306 L 164 138 L 164 100 Z"/>
+              </clipPath>
+            </defs>
+            <path d="M 96 100 L 96 138 L 22 306 C 12 328 26 350 50 350 L 210 350 C 234 350 248 328 238 306 L 164 138 L 164 100 Z" fill="#F7F3E8" stroke="#101012" stroke-width="13" stroke-linejoin="round"/>
+            <g clip-path="url(#s5-flask-clip)">
+              <rect x="0" y="226" width="260" height="140" fill="#FF4A14"/>
+              <path d="M 0 226 Q 32 210 65 226 T 130 226 T 195 226 T 260 226 L 260 246 L 0 246 Z" fill="#FF6B3C"/>
+              <rect x="0" y="250" width="260" height="120" fill="#FF4A14"/>
+              <circle cx="92" cy="312" r="17" fill="#2338F5" stroke="#101012" stroke-width="6"/>
+              <circle cx="168" cy="296" r="13" fill="#D6FF3B" stroke="#101012" stroke-width="6"/>
+              <circle cx="126" cy="246" r="9" fill="#F7F3E8" stroke="#101012" stroke-width="5"/>
+              <circle cx="186" cy="330" r="8" fill="#2338F5" stroke="#101012" stroke-width="5"/>
+            </g>
+            <path d="M 74 196 L 42 268" stroke="#F7F3E8" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+            <g stroke="#101012" stroke-width="7" stroke-linecap="round">
+              <path d="M 186 236 H 214"/><path d="M 196 268 H 222"/><path d="M 186 300 H 214"/>
+            </g>
+            <rect x="78" y="52" width="104" height="30" rx="13" fill="#F7F3E8" stroke="#101012" stroke-width="13"/>
+            <path d="M 96 82 L 96 102 M 164 82 L 164 102" stroke="#101012" stroke-width="13" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div id="s5-react-word">REACT<span class="dot">.</span></div>
+        <div id="s5-react-eq">N<span class="sub">2</span> + <span class="hl">3</span> H<span class="sub">2</span> <span class="op">→</span> 2 NH<span class="sub">3</span></div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 4. RUN. -->
+    <div class="clip s5-shot" id="s5-sh4" data-start="0.75" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in4">
+        <div class="s5-bg" style="background:#101012"></div>
+        <div id="s5-play">
+          <svg viewBox="0 0 236 274" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="26,16 220,137 26,258" fill="#D6FF3B" stroke="#D6FF3B" stroke-width="26" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div id="s5-run-word">RUN.</div>
+        <div id="s5-run-cmd"><span class="p">&gt;</span>react(<span class="s">"CHEM"</span>, <span class="s">"CODE"</span>)<span class="caret"></span></div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 5. SHIP. -->
+    <div class="clip s5-shot" id="s5-sh5" data-start="1.0" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in5">
+        <div class="s5-bg" style="background:#FF4A14"></div>
+        <div id="s5-ship-word">SHIP.</div>
+        <div id="s5-ship-tile">
+          <svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 44 216 L 212 48 M 92 48 L 212 48 L 212 168" stroke="#101012" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div id="s5-ship-sub">CHEM + CODE → OUT THE DOOR</div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 6. COMPOUND. -->
+    <div class="clip s5-shot" id="s5-sh6" data-start="1.25" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in6">
+        <div class="s5-bg" style="background:#2338F5"></div>
+        <div id="s5-comp-top">CHEM + CODE</div>
+        <div id="s5-comp-band"><div id="s5-comp-word">COMPOUND.</div></div>
+        <div id="s5-comp-bot">ONE ENGINEER</div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 7. ONE NAME. -->
+    <div class="clip s5-shot" id="s5-sh7" data-start="1.5" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in7">
+        <div class="s5-bg s5-grid" style="background-color:#F2EEE3"></div>
+        <div id="s5-onename">
+          <span id="s5-one">ONE</span><span id="s5-name">NAME.</span>
+        </div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <!-- 8. H3N (matches end card) -->
+    <div class="clip s5-shot" id="s5-sh8" data-start="1.75" data-duration="0.25" data-track-index="1">
+      <div class="s5-in" id="s5-in8">
+        <div class="s5-bg" id="s5-h3n-bg"></div>
+        <div id="s5-h3n-hex" data-layout-ignore>
+          <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="1430,540 1195,133 725,133 490,540 725,947 1195,947" stroke="#F2EEE3" stroke-opacity="0.12" stroke-width="6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div id="s5-h3n-word" aria-label="H3N"><span class="w-h">H</span><span class="w-3">3</span><span class="w-n">N</span></div>
+        <div class="s5-grain" data-layout-ignore></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // shot 1 — BOND. (0.00)
+      tl.fromTo('#s5-at-n', { x: -260, scale: 0.7, rotation: -25, autoAlpha: 0 }, { x: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.14, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s5-at-h', { x: 260, scale: 0.7, rotation: 25, autoAlpha: 0 }, { x: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.14, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s5-bondbar', { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.12, ease: 'back.out(2.5)' }, 0.05);
+      tl.fromTo('#s5-bond-word', { scale: 1.16, autoAlpha: 0.4, filter: 'blur(8px)' }, { scale: 1, autoAlpha: 1, filter: 'blur(0px)', duration: 0.13, ease: 'expo.out' }, 0.0);
+      tl.fromTo('#s5-bond-hl', { scaleX: 0 }, { scaleX: 1, duration: 0.14, ease: 'power3.out' }, 0.04);
+
+      // shot 2 — BUILD. (0.25)
+      tl.fromTo('#s5-in2', { scale: 1.14, filter: 'blur(6px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.13, ease: 'expo.out' }, 0.25);
+      tl.fromTo('#s5-brc-l', { x: 150 }, { x: 0, duration: 0.14, ease: 'expo.out' }, 0.25);
+      tl.fromTo('#s5-brc-r', { x: -150 }, { x: 0, duration: 0.14, ease: 'expo.out' }, 0.25);
+      tl.fromTo('#s5-build-sub', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.31);
+
+      // shot 3 — REACT. (0.50)
+      tl.fromTo('#s5-flask', { rotation: -16, scale: 0.86, y: 20 }, { rotation: 0, scale: 1, y: 0, duration: 0.16, ease: 'back.out(2.4)' }, 0.50);
+      tl.fromTo('#s5-react-word', { x: 180, autoAlpha: 0, filter: 'blur(8px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.14, ease: 'expo.out' }, 0.51);
+      tl.fromTo('#s5-react-eq', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'power3.out' }, 0.56);
+
+      // shot 4 — RUN. (0.75)
+      tl.fromTo('#s5-play', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.15, ease: 'back.out(2.6)' }, 0.75);
+      tl.fromTo('#s5-run-word', { x: -260, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.13, ease: 'expo.out' }, 0.76);
+      tl.fromTo('#s5-run-cmd', { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.11, ease: 'power3.out' }, 0.82);
+
+      // shot 5 — SHIP. (1.00)
+      tl.fromTo('#s5-ship-word', { x: -120, scale: 1.08, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: 0.13, ease: 'expo.out' }, 1.0);
+      tl.fromTo('#s5-ship-tile', { scale: 0.4, rotation: -40 }, { scale: 1, rotation: -8, duration: 0.17, ease: 'back.out(2.2)' }, 1.01);
+      tl.fromTo('#s5-ship-sub', { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.11, ease: 'power3.out' }, 1.07);
+
+      // shot 6 — COMPOUND. (1.25)
+      tl.fromTo('#s5-comp-band', { scaleX: 0.1, rotation: -2.4, autoAlpha: 0.4 }, { scaleX: 1, rotation: -2.4, autoAlpha: 1, duration: 0.14, ease: 'expo.out' }, 1.25);
+      tl.fromTo('#s5-comp-word', { scale: 1.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.13, ease: 'expo.out' }, 1.27);
+      tl.fromTo(['#s5-comp-top', '#s5-comp-bot'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, stagger: 0.04 }, 1.29);
+
+      // shot 7 — ONE NAME. (1.50)
+      tl.fromTo('#s5-one', { x: -170, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.13, ease: 'expo.out' }, 1.5);
+      tl.fromTo('#s5-name', { x: 170, scale: 1.1, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: 0.14, ease: 'expo.out' }, 1.5);
+
+      // shot 8 — H3N (1.75)
+      tl.fromTo('#s5-in8', { scale: 1.1, filter: 'blur(8px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.12, ease: 'expo.out' }, 1.75);
+
+      window.__timelines['s5-montage'] = tl;
+    })();
+  </script>
+</template>

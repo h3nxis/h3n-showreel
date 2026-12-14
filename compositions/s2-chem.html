@@ -1,0 +1,488 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--ink, #101012);
+      font-family: 'Archivo', sans-serif;
+    }
+    #s2-bg {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bone, #F2EEE3);
+      background-image:
+        linear-gradient(to right, rgba(16,16,18,0.065) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(16,16,18,0.065) 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(16,16,18,0.10) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(16,16,18,0.10) 2px, transparent 2px);
+      background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+      background-position: 18px 20px;
+      z-index: 0;
+    }
+    #s2-bg::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; width: 22px; height: 100%;
+      background: var(--orange, #FF4A14);
+    }
+
+    /* ---------- left column ---------- */
+    #s2-left { position: absolute; inset: 0; z-index: 10; }
+    #s2-chem-mask {
+      position: absolute;
+      left: 66px;
+      top: 84px;
+      height: 384px;
+      overflow: hidden;
+      padding-right: 30px;
+    }
+    #s2-chem {
+      font-family: 'Anton', sans-serif;
+      font-size: 356px;
+      line-height: 1;
+      letter-spacing: -0.004em;
+      white-space: nowrap;
+      display: flex;
+      margin-top: 12px;
+    }
+    #s2-chem .let { display: inline-block; }
+
+    #s2-subwrap { position: absolute; left: 70px; top: 484px; }
+    .s2-submask { overflow: hidden; height: 132px; }
+    .s2-sub {
+      font-family: 'Anton', sans-serif;
+      font-size: 112px;
+      line-height: 1.0;
+      letter-spacing: 0.002em;
+      white-space: nowrap;
+      display: block;
+      padding-top: 10px;
+    }
+    #s2-sub2 { color: var(--orange-deep, #D8370A); }
+
+    #s2-eq {
+      position: absolute;
+      left: 74px;
+      top: 800px;
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 58px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    #s2-eq .sub { font-size: 0.62em; vertical-align: -0.2em; letter-spacing: 0; }
+    #s2-eq .eq-hl {
+      display: inline-block;
+      background: var(--lime, #D6FF3B);
+      padding: 0 8px 0 6px;
+      margin-right: 2px;
+      border-radius: 4px;
+      box-shadow: 4px 4px 0 var(--ink, #101012);
+    }
+    #s2-eq .eq-arrow { color: var(--orange-deep, #D8370A); font-weight: 800; }
+    #s2-eq-label {
+      position: absolute;
+      left: 76px;
+      top: 896px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.13em;
+      color: #3b3830;
+    }
+    #s2-eq-label b { color: var(--orange-deep, #D8370A); font-weight: 800; }
+
+    /* ---------- reactor ---------- */
+    #s2-reactor { position: absolute; inset: 0; z-index: 5; }
+    #s2-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #s2-svg .s2-bub { transform-box: fill-box; transform-origin: center; }
+
+    #s2-shaft {
+      position: absolute;
+      left: 1372px;
+      top: 286px;
+      width: 16px;
+      height: 316px;
+      background: var(--ink, #101012);
+      border-radius: 8px;
+      z-index: 6;
+    }
+    #s2-impeller {
+      position: absolute;
+      left: 1270px;
+      top: 480px;
+      width: 220px;
+      height: 220px;
+      z-index: 7;
+      transform-origin: 50% 50%;
+    }
+    #s2-impeller-rotor { position: absolute; inset: 0; }
+    #s2-impeller-rotor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .s2-lbl {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      z-index: 12;
+    }
+    .s2-lbl .sub { font-size: 0.62em; vertical-align: -0.2em; letter-spacing: 0; }
+
+    #s2-notes {
+      position: absolute;
+      left: 1030px;
+      top: 836px;
+      width: 700px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.55;
+      letter-spacing: 0.1em;
+      color: #3b3830;
+      z-index: 12;
+    }
+    .s2-note { text-align: center; white-space: nowrap; }
+    #s2-notes b { color: var(--orange-deep, #D8370A); font-weight: 800; }
+
+    /* molecules */
+    .s2-mol { position: absolute; z-index: 16; will-change: transform; }
+    .s2-mol svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #s2-feed-n2 { left: 1219px; top: -90px; width: 112px; height: 60px; }
+    #s2-feed-h2-1, #s2-feed-h2-2, #s2-feed-h2-3 { left: 1446px; top: -90px; width: 88px; height: 56px; }
+    #s2-prod-1 { left: 1225px; top: 611px; width: 150px; height: 78px; }
+    #s2-prod-2 { left: 1390px; top: 601px; width: 150px; height: 78px; }
+
+    .s2-burst { position: absolute; width: 150px; height: 150px; z-index: 15; opacity: 0; }
+    .s2-burst svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #s2-burst-1 { left: 1225px; top: 575px; }
+    #s2-burst-2 { left: 1390px; top: 565px; }
+
+    /* hex wipe overlay */
+    #s2-hex-wipe {
+      position: absolute;
+      left: 1060px;
+      top: 200px;
+      width: 640px;
+      height: 640px;
+      z-index: 40;
+      opacity: 0;
+      visibility: hidden;
+      transform-origin: 50% 50%;
+      pointer-events: none;
+    }
+    #s2-hex-wipe svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .s2-grain {
+      position: absolute;
+      inset: 0;
+      background: url('assets/grain.png') repeat;
+      background-size: 512px 512px;
+      opacity: 0.85;
+      z-index: 90;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2-chem" data-width="1920" data-height="1080">
+    <div id="s2-bg" data-layout-ignore></div>
+
+    <!-- left typography -->
+    <div id="s2-left">
+      <div id="s2-chem-mask">
+        <div id="s2-chem" aria-label="CHEM">
+          <span class="let">C</span><span class="let">H</span><span class="let">E</span><span class="let">M</span>
+        </div>
+      </div>
+
+      <div id="s2-subwrap">
+        <div class="s2-submask"><div class="s2-sub" id="s2-sub1">MATTER,</div></div>
+        <div class="s2-submask"><div class="s2-sub" id="s2-sub2">TRANSFORMED.</div></div>
+      </div>
+
+      <div id="s2-eq" aria-label="N2 plus 3 H2 yields 2 NH3">
+        <span class="eq-tok" id="s2-eq-1">N<span class="sub">2</span></span>
+        <span class="eq-tok" id="s2-eq-2">+</span>
+        <span class="eq-tok" id="s2-eq-3"><span class="eq-hl">3</span>&nbsp;H<span class="sub">2</span></span>
+        <span class="eq-tok eq-arrow" id="s2-eq-4">→</span>
+        <span class="eq-tok" id="s2-eq-5">2&nbsp;NH<span class="sub">3</span></span>
+      </div>
+      <div id="s2-eq-label"><b>HABER–BOSCH</b>&nbsp;&nbsp;AMMONIA SYNTHESIS</div>
+    </div>
+
+    <!-- reactor world -->
+    <div id="s2-reactor">
+      <svg id="s2-svg" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+        <defs>
+          <clipPath id="s2-hex-clip">
+            <polygon points="1670,520 1525,269 1235,269 1090,520 1235,771 1525,771"/>
+          </clipPath>
+        </defs>
+
+        <!-- pipes (behind vessel) -->
+        <g id="s2-pipes">
+          <rect x="1240" y="-40" width="70" height="330" rx="16" fill="#101012"/>
+          <rect x="1455" y="-40" width="70" height="330" rx="16" fill="#101012"/>
+          <rect x="1620" y="485" width="330" height="70" rx="16" fill="#101012"/>
+          <g stroke="#F2EEE3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">
+            <path d="M 1262 46 L 1275 60 L 1288 46"/>
+            <path d="M 1262 106 L 1275 120 L 1288 106"/>
+            <path d="M 1262 166 L 1275 180 L 1288 166"/>
+            <path d="M 1477 46 L 1490 60 L 1503 46"/>
+            <path d="M 1477 106 L 1490 120 L 1503 106"/>
+            <path d="M 1477 166 L 1490 180 L 1503 166"/>
+            <path d="M 1752 502 L 1766 520 L 1752 538"/>
+            <path d="M 1822 502 L 1836 520 L 1822 538"/>
+            <path d="M 1892 502 L 1906 520 L 1892 538"/>
+          </g>
+        </g>
+
+        <!-- hexagonal vessel -->
+        <g id="s2-hexgroup">
+          <polygon points="1670,520 1525,269 1235,269 1090,520 1235,771 1525,771" fill="#F7F3E8"/>
+          <g clip-path="url(#s2-hex-clip)">
+            <polygon points="1622,520 1498,308 1262,308 1138,520 1262,732 1498,732" fill="none" stroke="#101012" stroke-opacity="0.16" stroke-width="5" stroke-dasharray="14 18"/>
+            <rect x="1040" y="452" width="720" height="380" fill="#FF4A14"/>
+            <path id="s2-wave" d="M 920 456 Q 960 432 1000 456 T 1080 456 T 1160 456 T 1240 456 T 1320 456 T 1400 456 T 1480 456 T 1560 456 T 1640 456 T 1720 456 T 1800 456 T 1880 456 L 1880 860 L 920 860 Z" fill="#FF6B3C"/>
+            <!-- bubbles -->
+            <g class="s2-bub"><circle cx="1160" cy="720" r="13" fill="#F2EEE3" stroke="#101012" stroke-width="5"/></g>
+            <g class="s2-bub"><circle cx="1215" cy="696" r="8" fill="#D6FF3B" stroke="#101012" stroke-width="4.5"/></g>
+            <g class="s2-bub"><circle cx="1280" cy="742" r="10" fill="#F2EEE3" stroke="#101012" stroke-width="5"/></g>
+            <g class="s2-bub"><circle cx="1360" cy="716" r="15" fill="#D6FF3B" stroke="#101012" stroke-width="5"/></g>
+            <g class="s2-bub"><circle cx="1436" cy="746" r="9" fill="#F2EEE3" stroke="#101012" stroke-width="4.5"/></g>
+            <g class="s2-bub"><circle cx="1520" cy="704" r="12" fill="#F2EEE3" stroke="#101012" stroke-width="5"/></g>
+            <g class="s2-bub"><circle cx="1582" cy="734" r="8" fill="#D6FF3B" stroke="#101012" stroke-width="4.5"/></g>
+            <g class="s2-bub"><circle cx="1608" cy="690" r="11" fill="#F2EEE3" stroke="#101012" stroke-width="5"/></g>
+            <g class="s2-bub"><circle cx="1148" cy="664" r="7" fill="#D6FF3B" stroke="#101012" stroke-width="4.5"/></g>
+            <g class="s2-bub"><circle cx="1300" cy="668" r="6" fill="#D6FF3B" stroke="#101012" stroke-width="4"/></g>
+            <g class="s2-bub"><circle cx="1500" cy="676" r="7" fill="#F2EEE3" stroke="#101012" stroke-width="4.5"/></g>
+            <g class="s2-bub"><circle cx="1418" cy="662" r="6" fill="#F2EEE3" stroke="#101012" stroke-width="4"/></g>
+          </g>
+          <!-- rim -->
+          <polygon points="1670,520 1525,269 1235,269 1090,520 1235,771 1525,771" stroke="#101012" stroke-width="18" stroke-linejoin="round"/>
+          <polygon points="1636,520 1508,298 1252,298 1124,520 1252,742 1508,742" stroke="#F7F3E8" stroke-opacity="0.55" stroke-width="5" stroke-linejoin="round"/>
+          <g fill="#101012">
+            <circle cx="1670" cy="520" r="14"/><circle cx="1525" cy="269" r="14"/><circle cx="1235" cy="269" r="14"/>
+            <circle cx="1090" cy="520" r="14"/><circle cx="1235" cy="771" r="14"/><circle cx="1525" cy="771" r="14"/>
+          </g>
+          <g fill="#F2EEE3">
+            <circle cx="1670" cy="520" r="4.5"/><circle cx="1525" cy="269" r="4.5"/><circle cx="1235" cy="269" r="4.5"/>
+            <circle cx="1090" cy="520" r="4.5"/><circle cx="1235" cy="771" r="4.5"/><circle cx="1525" cy="771" r="4.5"/>
+          </g>
+        </g>
+      </svg>
+
+      <div id="s2-shaft"></div>
+      <div id="s2-impeller">
+        <div id="s2-impeller-rotor">
+          <svg viewBox="-110 -110 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="-96" y="-14" width="192" height="28" rx="14" fill="#F7F3E8" stroke="#101012" stroke-width="8"/>
+            <rect x="-14" y="-96" width="28" height="192" rx="14" fill="#F7F3E8" stroke="#101012" stroke-width="8"/>
+            <circle cx="0" cy="0" r="21" fill="#101012"/>
+            <circle cx="0" cy="0" r="8" fill="#FF4A14"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- labels -->
+      <div class="s2-lbl" id="s2-lbl-n2" style="left:1124px; top:52px; width:100px; text-align:right;">N<span class="sub">2</span></div>
+      <div class="s2-lbl" id="s2-lbl-h2" style="left:1548px; top:52px;">3&nbsp;H<span class="sub">2</span></div>
+      <div class="s2-lbl" id="s2-lbl-nh3" style="left:1694px; top:412px;">2&nbsp;NH<span class="sub">3</span></div>
+
+      <!-- bursts -->
+      <div class="s2-burst" id="s2-burst-1">
+        <svg viewBox="-95 -95 190 190" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="95,0 34,-24 67,-67 24,-34 0,-95 -24,-34 -67,-67 -34,-24 -95,0 -34,24 -67,67 -24,34 0,95 24,34 67,67 34,24" fill="#D6FF3B" stroke="#101012" stroke-width="7" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="s2-burst" id="s2-burst-2">
+        <svg viewBox="-95 -95 190 190" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="95,0 34,-24 67,-67 24,-34 0,-95 -24,-34 -67,-67 -34,-24 -95,0 -34,24 -67,67 -24,34 0,95 24,34 67,67 34,24" fill="#D6FF3B" stroke="#101012" stroke-width="7" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- feed molecules -->
+      <div class="s2-mol" id="s2-feed-n2">
+        <svg viewBox="0 0 112 60" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 36 23 H 76 M 36 30 H 76 M 36 37 H 76" stroke="#F2EEE3" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="30" cy="30" r="24" fill="#2338F5" stroke="#101012" stroke-width="6"/>
+          <circle cx="82" cy="30" r="24" fill="#2338F5" stroke="#101012" stroke-width="6"/>
+          <text x="30" y="39" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#F2EEE3">N</text>
+          <text x="82" y="39" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#F2EEE3">N</text>
+        </svg>
+      </div>
+      <div class="s2-mol" id="s2-feed-h2-1">
+        <svg viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 30 28 H 58" stroke="#101012" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="26" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="62" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <text x="26" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+          <text x="62" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+        </svg>
+      </div>
+      <div class="s2-mol" id="s2-feed-h2-2">
+        <svg viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 30 28 H 58" stroke="#101012" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="26" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="62" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <text x="26" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+          <text x="62" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+        </svg>
+      </div>
+      <div class="s2-mol" id="s2-feed-h2-3">
+        <svg viewBox="0 0 88 56" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 30 28 H 58" stroke="#101012" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="26" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="62" cy="28" r="21" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <text x="26" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+          <text x="62" y="36" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#101012">H</text>
+        </svg>
+      </div>
+
+      <!-- product molecules -->
+      <div class="s2-mol" id="s2-prod-1">
+        <svg viewBox="0 0 150 78" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 40 40 L 92 16 M 40 40 L 92 62 M 40 40 L 122 40" stroke="#101012" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="27" fill="#2338F5" stroke="#101012" stroke-width="6"/>
+          <text x="40" y="50" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#F2EEE3">N</text>
+          <circle cx="92" cy="16" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="92" cy="62" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="122" cy="40" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <text x="92" y="23" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+          <text x="92" y="69" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+          <text x="122" y="47" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+        </svg>
+      </div>
+      <div class="s2-mol" id="s2-prod-2">
+        <svg viewBox="0 0 150 78" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M 40 40 L 92 16 M 40 40 L 92 62 M 40 40 L 122 40" stroke="#101012" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="27" fill="#2338F5" stroke="#101012" stroke-width="6"/>
+          <text x="40" y="50" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#F2EEE3">N</text>
+          <circle cx="92" cy="16" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="92" cy="62" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <circle cx="122" cy="40" r="19" fill="#F7F3E8" stroke="#101012" stroke-width="6"/>
+          <text x="92" y="23" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+          <text x="92" y="69" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+          <text x="122" y="47" text-anchor="middle" font-family="Anton, sans-serif" font-size="21" fill="#101012">H</text>
+        </svg>
+      </div>
+
+      <div id="s2-notes">
+        <div class="s2-note" id="s2-note1">Fe CATALYST · 450 °C · 200 ATM</div>
+        <div class="s2-note" id="s2-note2">ΔH° −92.4 kJ/mol · EXOTHERMIC</div>
+      </div>
+    </div>
+
+    <!-- hex storm into the code world -->
+    <div id="s2-hex-wipe" data-layout-ignore>
+      <svg viewBox="-320 -320 640 640" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="316,0 158,-274 -158,-274 -316,0 -158,274 158,274" fill="#2338F5"/>
+      </svg>
+    </div>
+
+    <div class="s2-grain" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- entrance ----
+      tl.fromTo('#s2-chem .let', { yPercent: 112 }, { yPercent: 0, duration: 0.55, ease: 'expo.out', stagger: 0.045 }, 0.02);
+      tl.fromTo('#s2-sub1', { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }, 0.26);
+      tl.fromTo('#s2-sub2', { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }, 0.40);
+
+      // vessel
+      tl.fromTo('#s2-hexgroup', { scale: 0.8, autoAlpha: 0, svgOrigin: '1380 520' }, { scale: 1, autoAlpha: 1, duration: 0.52, ease: 'expo.out' }, 0.04);
+      tl.fromTo('#s2-pipes', { y: -60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out' }, 0.12);
+      tl.fromTo('#s2-shaft', { autoAlpha: 0, y: -40 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 0.30);
+      tl.fromTo('#s2-impeller', { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)' }, 0.32);
+      tl.fromTo('#s2-impeller-rotor', { rotation: 0 }, { rotation: 1080, duration: 4.0, ease: 'none' }, 0);
+      tl.fromTo('#s2-wave', { x: 0 }, { x: -160, duration: 2.0, ease: 'none', repeat: 1 }, 0);
+
+      tl.fromTo('#s2-lbl-n2', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: 'back.out(2)' }, 0.40);
+      tl.fromTo('#s2-lbl-h2', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: 'back.out(2)' }, 0.50);
+      tl.fromTo('#s2-lbl-nh3', { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.32, ease: 'expo.out' }, 1.68);
+      tl.fromTo('.s2-note', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.36, stagger: 0.1, ease: 'expo.out' }, 0.62);
+      tl.to('#s2-notes', { autoAlpha: 0, duration: 0.14, ease: 'power1.in' }, 3.12);
+
+      // bubbles (finite)
+      gsap.utils.toArray('.s2-bub').forEach((b, i) => {
+        tl.fromTo(b,
+          { y: 26, autoAlpha: 0, scale: 0.5 },
+          { keyframes: [
+              { y: -6, autoAlpha: 1, scale: 1, duration: 0.34, ease: 'sine.out' },
+              { y: -118, autoAlpha: 0, scale: 1.12, duration: 0.6, ease: 'sine.in' }
+            ], repeat: 2 },
+          0.10 + (i % 6) * 0.16 + Math.floor(i / 6) * 0.31);
+      });
+
+      // equation builds: N2 + 3H2 -> (2NH3 lands with the products)
+      const eqIn = (sel, t) => tl.fromTo(sel, { autoAlpha: 0, scale: 0.4, y: 18 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.2)' }, t);
+      eqIn('#s2-eq-1', 0.50);
+      eqIn('#s2-eq-2', 0.60);
+      eqIn('#s2-eq-3', 0.70);
+      eqIn('#s2-eq-4', 0.82);
+      eqIn('#s2-eq-5', 1.72);
+
+      // ---- feeds travel down the pipes into the vessel ----
+      const feed = (sel, start, dur, dist, outAt) => {
+        tl.fromTo(sel, { y: 0, autoAlpha: 0, scale: 0.92 }, { y: dist * 0.35, autoAlpha: 1, scale: 1, duration: dur * 0.35, ease: 'power1.in' }, start);
+        tl.to(sel, { y: dist, duration: dur * 0.65, ease: 'power2.in' }, start + dur * 0.35);
+        tl.to(sel, { autoAlpha: 0, scale: 0.4, duration: 0.10, ease: 'power1.in' }, outAt - 0.02);
+        tl.set(sel, { y: 0, scale: 1 }, outAt + 0.2);
+      };
+      feed('#s2-feed-n2', 0.60, 0.50, 670, 1.10);
+      feed('#s2-feed-h2-1', 0.78, 0.52, 682, 1.30);
+      feed('#s2-feed-h2-2', 0.98, 0.52, 682, 1.50);
+      feed('#s2-feed-h2-3', 1.18, 0.52, 682, 1.70);
+
+      // ---- products form + exit through the outlet pipe ----
+      // product 1: base centre (1300, 650)
+      tl.fromTo('#s2-prod-1', { autoAlpha: 0, scale: 0.15, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.44, ease: 'back.out(2.4)' }, 1.74);
+      tl.fromTo('#s2-burst-1', { autoAlpha: 0, scale: 0.2, rotation: 0 }, { keyframes: [
+          { autoAlpha: 1, scale: 1.02, rotation: 28, duration: 0.11, ease: 'power3.out' },
+          { autoAlpha: 1, scale: 1.08, rotation: 34, duration: 0.08, ease: 'none' },
+          { autoAlpha: 0, scale: 1.42, rotation: 52, duration: 0.10, ease: 'power4.in' }
+        ] }, 1.74);
+      tl.to('#s2-prod-1', { x: 160, y: -130, duration: 0.24, ease: 'power2.inOut' }, 2.10);
+      tl.to('#s2-prod-1', { x: 1000, duration: 0.58, ease: 'power1.in' }, 2.36);
+      tl.to('#s2-prod-1', { autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 2.82);
+
+      // product 2: base centre (1465, 640)
+      tl.fromTo('#s2-prod-2', { autoAlpha: 0, scale: 0.15, rotation: 30 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.44, ease: 'back.out(2.4)' }, 1.93);
+      tl.fromTo('#s2-burst-2', { autoAlpha: 0, scale: 0.2, rotation: 0 }, { keyframes: [
+          { autoAlpha: 1, scale: 1.02, rotation: -28, duration: 0.11, ease: 'power3.out' },
+          { autoAlpha: 1, scale: 1.08, rotation: -34, duration: 0.08, ease: 'none' },
+          { autoAlpha: 0, scale: 1.42, rotation: -52, duration: 0.10, ease: 'power4.in' }
+        ] }, 1.93);
+      tl.to('#s2-prod-2', { x: 95, y: -120, duration: 0.22, ease: 'power2.inOut' }, 2.30);
+      tl.to('#s2-prod-2', { x: 920, duration: 0.56, ease: 'power1.in' }, 2.54);
+      tl.to('#s2-prod-2', { autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 2.96);
+
+      // reactor pulses gently on product pops
+      tl.to('#s2-hexgroup', { scale: 1.025, svgOrigin: '1380 520', duration: 0.12, ease: 'power2.out' }, 1.78);
+      tl.to('#s2-hexgroup', { scale: 1, svgOrigin: '1380 520', duration: 0.4, ease: 'elastic.out(1, 0.5)' }, 1.90);
+
+      // ---- transition: hex porthole floods cobalt and becomes the next world ----
+      tl.set('#s2-hex-wipe', { autoAlpha: 1 }, 3.30);
+      tl.fromTo('#s2-hex-wipe', { scale: 1 }, { scale: 11, duration: 0.55, ease: 'power3.in' }, 3.30);
+
+      window.__timelines['s2-chem'] = tl;
+    })();
+  </script>
+</template>

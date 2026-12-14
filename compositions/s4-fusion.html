@@ -1,0 +1,336 @@
+<template>
+  <style>
+    @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:block;src:url('assets/fonts/anton-400.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:600;font-display:block;src:url('assets/fonts/archivo-600.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/archivo-800.woff2') format('woff2');}
+    @font-face{font-family:'Archivo';font-style:normal;font-weight:900;font-display:block;src:url('assets/fonts/archivo-900.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:block;src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');}
+    @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:block;src:url('assets/fonts/jetbrains-mono-800.woff2') format('woff2');}
+
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      color: var(--ink, #101012);
+      font-family: 'Archivo', sans-serif;
+    }
+
+    /* grounds */
+    #s4-lime { position: absolute; inset: 0; background: var(--lime, #D6FF3B); z-index: 9; }
+    #s4-ink { position: absolute; inset: 0; background: var(--ink, #101012); z-index: 1; overflow: hidden; }
+    #s4-hexspin { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s4-hexspin svg { width: 100%; height: 100%; display: block; }
+
+    /* ---------- phase A: split collision ---------- */
+    #s4-split { position: absolute; inset: 0; z-index: 10; }
+    #s4-left, #s4-right {
+      position: absolute; top: 0; width: 960px; height: 1080px;
+    }
+    #s4-left { left: 0; background: var(--orange, #FF4A14); }
+    #s4-right { left: 960px; background: var(--blue, #2338F5); }
+    #s4-chem, #s4-code {
+      position: absolute; left: 0; top: 302px; width: 960px;
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 330px;
+      line-height: 1;
+      letter-spacing: -0.004em;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    #s4-chem { color: var(--ink, #101012); }
+    #s4-code { color: var(--bone, #F2EEE3); }
+    .s4-cap {
+      position: absolute; bottom: 62px;
+      font-family: 'Anton', sans-serif;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: 0.006em;
+      white-space: nowrap;
+    }
+    #s4-left-cap { left: 76px; color: var(--ink, #101012); }
+    #s4-right-cap { right: 76px; color: var(--bone, #F2EEE3); }
+    #s4-right-cap b { color: var(--lime, #D6FF3B); font-weight: 400; }
+    #s4-left-icon { position: absolute; left: 76px; top: 66px; }
+    #s4-right-icon {
+      position: absolute; right: 76px; top: 56px;
+      font-family: 'Anton', sans-serif; font-size: 96px; line-height: 1; color: var(--lime, #D6FF3B);
+      letter-spacing: 0.08em;
+    }
+    #s4-seam { position: absolute; left: -6px; top: 0; width: 6px; height: 1080px; background: var(--ink, #101012); z-index: 12; }
+    #s4-plus {
+      position: absolute;
+      left: 864px; top: 404px;
+      width: 192px; height: 192px;
+      border-radius: 50%;
+      background: var(--lime, #D6FF3B);
+      border: 11px solid var(--ink, #101012);
+      box-shadow: 11px 11px 0 var(--ink, #101012);
+      box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 196px; line-height: 1;
+      color: var(--ink, #101012);
+      padding-bottom: 14px;
+      z-index: 20;
+      transform-origin: 50% 50%;
+    }
+
+    /* ---------- phase B: molecule on ink ---------- */
+    #s4-mol-layer { position: absolute; inset: 0; z-index: 25; }
+    #s4-bonds { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    .s4-atom {
+      position: absolute;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Anton', sans-serif;
+      line-height: 1;
+      will-change: transform;
+    }
+    #s4-n {
+      left: 862px; top: 450px; width: 196px; height: 196px;
+      background: var(--blue, #2338F5);
+      border: 11px solid var(--bone, #F2EEE3);
+      box-sizing: border-box;
+      color: var(--bone, #F2EEE3);
+      font-size: 108px;
+      padding-bottom: 8px;
+      z-index: 27;
+    }
+    .s4-h {
+      width: 132px; height: 132px;
+      background: var(--bone, #F2EEE3);
+      color: var(--ink, #101012);
+      font-size: 72px;
+      padding-bottom: 5px;
+      box-sizing: border-box;
+      z-index: 28;
+    }
+    #s4-htop { left: 894px; top: 170px; }
+    #s4-hbl { left: 620px; top: 658px; }
+    #s4-hbr { left: 1168px; top: 658px; }
+
+    /* ---------- phase C: paper reveal ---------- */
+    #s4-paper {
+      position: absolute; inset: 0; z-index: 50; overflow: hidden;
+      opacity: 0; visibility: hidden;
+      background-color: var(--bone, #F2EEE3);
+      background-image:
+        linear-gradient(to right, rgba(16,16,18,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(16,16,18,0.06) 1.5px, transparent 1.5px),
+        linear-gradient(to right, rgba(16,16,18,0.09) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(16,16,18,0.09) 2px, transparent 2px);
+      background-size: 60px 60px, 60px 60px, 300px 300px, 300px 300px;
+      background-position: 18px 20px;
+    }
+    #s4-paper-deco { position: absolute; inset: 0; pointer-events: none; }
+    #s4-paper-deco svg { width: 100%; height: 100%; display: block; }
+
+    #s4-word {
+      position: absolute; left: 0; top: 64px; width: 1920px;
+      display: flex; justify-content: center; align-items: baseline;
+      font-family: 'Anton', sans-serif;
+      font-size: 670px;
+      line-height: 1;
+      letter-spacing: -0.008em;
+      white-space: nowrap;
+      z-index: 55;
+    }
+    #s4-word .s4-glyph { display: inline-block; will-change: transform; }
+    #s4-w-h { color: var(--ink, #101012); }
+    #s4-w-3 {
+      color: var(--orange-deep, #D8370A);
+      font-size: 0.6em;
+      position: relative;
+      top: 0.155em;
+      margin: 0 10px 0 16px;
+    }
+    #s4-w-n { color: var(--blue, #2338F5); }
+
+    #s4-eq {
+      position: absolute; left: 0; top: 772px; width: 1920px;
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 88px;
+      line-height: 1;
+      letter-spacing: 0.004em;
+      white-space: nowrap;
+      color: var(--ink, #101012);
+      z-index: 56;
+    }
+    #s4-eq .op { color: var(--orange-deep, #D8370A); margin: 0 6px; }
+    #s4-eq .hl {
+      display: inline-block;
+      padding: 0 10px 2px 12px;
+      margin-left: 6px;
+      background: linear-gradient(to bottom, transparent 14%, var(--lime, #D6FF3B) 14%, var(--lime, #D6FF3B) 94%, transparent 94%);
+    }
+
+    #s4-claim {
+      position: absolute; left: 0; top: 904px; width: 1920px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: 0.2em;
+      color: var(--ink, #101012);
+      white-space: nowrap;
+      z-index: 56;
+    }
+    #s4-claim .s4-cpw { display: inline-block; }
+    .s4-hl { position: relative; display: inline-block; padding: 8px 12px 7px 14px; margin: 0 4px 0 10px; }
+    #s4-hl-bar {
+      position: absolute; left: 0; right: 0; top: 4px; bottom: 2px;
+      background: var(--lime, #D6FF3B);
+      transform-origin: 0 50%;
+      z-index: 0;
+    }
+    #s4-hl-txt { position: relative; z-index: 1; }
+
+    #s4-flash {
+      position: absolute; inset: 0; background: var(--lime, #D6FF3B);
+      z-index: 80; opacity: 0; pointer-events: none;
+    }
+    .s4-grain {
+      position: absolute; inset: 0;
+      background: url('assets/grain.png') repeat;
+      background-size: 512px 512px;
+      opacity: 0.85; z-index: 90; pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4-fusion" data-width="1920" data-height="1080">
+    <div id="s4-ink" data-layout-ignore>
+      <div id="s4-hexspin">
+        <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="1430,540 1195,133 725,133 490,540 725,947 1195,947" stroke="#F2EEE3" stroke-opacity="0.11" stroke-width="6" stroke-linejoin="round"/>
+          <polygon points="1356,540 1158,197 762,197 564,540 762,883 1158,883" stroke="#F2EEE3" stroke-opacity="0.06" stroke-width="4" stroke-dasharray="16 20" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div id="s4-lime" data-layout-ignore></div>
+
+    <!-- phase A -->
+    <div id="s4-split">
+      <div id="s4-left">
+        <div id="s4-left-icon" data-layout-ignore>
+          <svg width="92" height="92" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 50 6 L 88 28 L 88 72 L 50 94 L 12 72 L 12 28 Z" stroke="#101012" stroke-width="9" stroke-linejoin="round"/>
+            <path d="M 50 30 L 70 41 L 70 60 L 50 70 L 30 60 L 30 41 Z" stroke="#101012" stroke-width="7" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div id="s4-chem">CHEM</div>
+        <div class="s4-cap" id="s4-left-cap">MATTER, TRANSFORMED.</div>
+      </div>
+      <div id="s4-right">
+        <div id="s4-right-icon" data-layout-ignore>{ }</div>
+        <div id="s4-seam"></div>
+        <div id="s4-code">CODE</div>
+        <div class="s4-cap" id="s4-right-cap">LOGIC, <b>COMPILED.</b></div>
+      </div>
+      <div id="s4-plus">+</div>
+    </div>
+
+    <!-- phase B -->
+    <div id="s4-mol-layer">
+      <svg id="s4-bonds" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="s4-bond" id="s4-bond-top" d="M 960 452 L 960 300" stroke="#D6FF3B" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+        <path class="s4-bond" id="s4-bond-bl" d="M 878 601 L 741 688" stroke="#D6FF3B" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+        <path class="s4-bond" id="s4-bond-br" d="M 1042 601 L 1179 688" stroke="#D6FF3B" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"/>
+      </svg>
+      <div class="s4-atom s4-h" id="s4-htop">H</div>
+      <div class="s4-atom s4-h" id="s4-hbl">H</div>
+      <div class="s4-atom s4-h" id="s4-hbr">H</div>
+      <div class="s4-atom" id="s4-n">N</div>
+    </div>
+
+    <!-- phase C -->
+    <div id="s4-paper">
+      <div id="s4-paper-deco" data-layout-ignore>
+        <svg viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#101012" stroke-opacity="0.09" stroke-width="6" stroke-linejoin="round">
+            <path d="M 170 190 L 252 143 L 334 190 L 334 284 L 252 331 L 170 284 Z"/>
+            <path d="M 1600 760 L 1682 713 L 1764 760 L 1764 854 L 1682 901 L 1600 854 Z"/>
+            <path d="M 1764 760 L 1846 713 L 1928 760 L 1928 854 L 1846 901 L 1764 854 Z"/>
+          </g>
+          <g fill="#101012" fill-opacity="0.09">
+            <circle cx="252" cy="237" r="13"/>
+            <circle cx="1682" cy="807" r="13"/>
+          </g>
+        </svg>
+      </div>
+      <div id="s4-word" aria-label="H3N">
+        <span class="s4-glyph" id="s4-w-h">H</span><span class="s4-glyph" id="s4-w-3">3</span><span class="s4-glyph" id="s4-w-n">N</span>
+      </div>
+      <div id="s4-eq">CHEM <span class="op">+</span> CODE <span class="op">→</span><span class="hl">H3N</span></div>
+      <div id="s4-claim"><span class="s4-cpw">THE</span><span class="s4-hl"><i id="s4-hl-bar"></i><span id="s4-hl-txt">COMPOUND</span></span><span class="s4-cpw">ENGINEER</span></div>
+    </div>
+
+    <div id="s4-flash" data-layout-ignore></div>
+    <div class="s4-grain" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // rotation of the ghost hexagon on ink
+      tl.fromTo('#s4-hexspin', { rotation: -6 }, { rotation: 12, duration: 4.0, ease: 'none' }, 0);
+
+      // ---- phase A: lime split -> CHEM | CODE ----
+      tl.fromTo('#s4-left', { x: -1010 }, { x: 0, duration: 0.24, ease: 'power3.out' }, 0.0);
+      tl.fromTo('#s4-right', { x: 1010 }, { x: 0, duration: 0.24, ease: 'power3.out' }, 0.0);
+      tl.fromTo('#s4-chem', { x: -120, autoAlpha: 0, filter: 'blur(12px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.38, ease: 'expo.out' }, 0.02);
+      tl.fromTo('#s4-code', { x: 120, autoAlpha: 0, filter: 'blur(12px)' }, { x: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.38, ease: 'expo.out' }, 0.04);
+      tl.fromTo(['#s4-left-cap', '#s4-left-icon', '#s4-right-cap', '#s4-right-icon'], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.04 }, 0.18);
+
+      // plus snaps in on 10.5
+      tl.fromTo('#s4-plus', { scale: 0, rotation: -90, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.38, ease: 'back.out(2.6)' }, 0.36);
+
+      // squeeze
+      tl.to('#s4-chem', { x: 82, duration: 0.28, ease: 'power2.in' }, 0.72);
+      tl.to('#s4-code', { x: -82, duration: 0.28, ease: 'power2.in' }, 0.72);
+      tl.to('#s4-plus', { scale: 1.16, duration: 0.26, ease: 'power2.in' }, 0.74);
+
+      // 11.0 impact
+      tl.to('#s4-split', { keyframes: [
+          { x: -18, duration: 0.04 }, { x: 15, duration: 0.04 }, { x: -10, duration: 0.04 },
+          { x: 7, duration: 0.04 }, { x: -3, duration: 0.04 }, { x: 0, duration: 0.05 }
+        ] }, 1.0);
+      tl.to('#s4-left', { x: -1150, duration: 0.22, ease: 'power3.in' }, 1.0);
+      tl.to('#s4-right', { x: 1150, duration: 0.22, ease: 'power3.in' }, 1.0);
+      tl.to('#s4-plus', { scale: 2.6, autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, 1.0);
+      tl.set('#s4-lime', { autoAlpha: 0 }, 1.0);
+      tl.fromTo('#s4-flash', { autoAlpha: 0 }, { autoAlpha: 0.96, duration: 0.03, ease: 'power1.in' }, 0.985);
+      tl.to('#s4-flash', { autoAlpha: 0, duration: 0.14, ease: 'power2.out' }, 1.06);
+      tl.set('#s4-split', { autoAlpha: 0 }, 1.26);
+
+      // ---- phase B: one N + three H bond on ink ----
+      tl.fromTo('#s4-n', { scale: 0, rotation: -70, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.44, ease: 'back.out(2.3)' }, 1.04);
+
+      tl.fromTo('#s4-htop', { y: -300, scale: 0.3, rotation: -35, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.42, ease: 'back.out(2.2)' }, 1.08);
+      tl.fromTo('#s4-hbl', { x: -310, y: 180, scale: 0.3, rotation: 30, autoAlpha: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.42, ease: 'back.out(2.2)' }, 1.32);
+      tl.fromTo('#s4-hbr', { x: 310, y: 180, scale: 0.3, rotation: -30, autoAlpha: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.42, ease: 'back.out(2.2)' }, 1.48);
+
+      tl.fromTo('#s4-bond-top', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.14, ease: 'power2.out' }, 1.27);
+      tl.fromTo('#s4-bond-bl', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.14, ease: 'power2.out' }, 1.51);
+      tl.fromTo('#s4-bond-br', { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.14, ease: 'power2.out' }, 1.67);
+
+      // ---- 12.0: flash cut to paper, H3N slams in ----
+      tl.set('#s4-mol-layer', { autoAlpha: 0 }, 1.99);
+      tl.set('#s4-paper', { autoAlpha: 1 }, 1.99);
+      tl.to('#s4-flash', { autoAlpha: 1, duration: 0.03, ease: 'power1.in' }, 1.975);
+      tl.to('#s4-flash', { autoAlpha: 0, duration: 0.17, ease: 'power2.out' }, 2.04);
+
+      tl.fromTo('.s4-glyph', { y: -90, scale: 1.18, autoAlpha: 0, filter: 'blur(16px)' }, { y: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', stagger: 0.06 }, 1.99);
+
+      tl.fromTo('#s4-eq', { clipPath: 'inset(-12% 100% -12% 0%)' }, { clipPath: 'inset(-12% -2% -12% 0%)', duration: 0.36, ease: 'expo.out' }, 2.38);
+
+      tl.fromTo('#s4-claim', { autoAlpha: 0, y: 20, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.28, ease: 'power4.out' }, 2.66);
+      tl.fromTo('#s4-hl-bar', { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: 'power3.out' }, 2.84);
+
+      window.__timelines['s4-fusion'] = tl;
+    })();
+  </script>
+</template>
